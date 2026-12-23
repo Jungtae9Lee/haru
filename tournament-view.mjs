@@ -25,9 +25,8 @@ function recordedFrames(match) {
 }
 const skillTitles={강화:'힘을 모아',보호:'수호의 빛',회복:'차오르는 숨',가속:'잔상의 발걸음'};
 
-// Group demo (GitHub Pages): opts.speed scales the battle clock and opts.onEnd reports a finished match.
-export function mountTournament(host,rounds,solo,rIndex,mIndex,onFinal,mode="tournament",opts={}){
-  const exhibition=mode==="free",show=mode==="show";
+export function mountTournament(host,rounds,solo,rIndex,mIndex,onFinal,mode="tournament"){
+  const exhibition=mode==="free";
   host.innerHTML=`<section id="viewer" aria-labelledby="match-title"><h2 id="match-title"></h2><section class="arena" aria-label="경기 재생"><div class="scorebars"></div><div class="field-stage"><canvas width="240" height="136" aria-hidden="true"></canvas><span class="battle-call" hidden></span><b class="battle-number" hidden></b></div></section><p class="match-winner" hidden role="status"></p><button class="btn show-champion" hidden data-action="champion">우승자 보기</button><div id="controls"><strong id="turn"></strong><button id="toggle">일시 정지</button></div><p id="event"></p></section>`;
   const get=selector=>host.querySelector(selector);
   const toggle=get('#toggle'),stageBox=get('.field-stage');
@@ -62,8 +61,7 @@ export function mountTournament(host,rounds,solo,rIndex,mIndex,onFinal,mode="tou
     get('#turn').textContent='경기 종료';toggle.textContent='다시 보기';
     call.hidden=true;
     winner.textContent=bracketName(selected.winner,solo)+' 승리!';winner.hidden=false;
-    if(!exhibition&&selected===final){onFinal();champion.hidden=show}
-    opts.onEnd?.(selected);
+    if(!exhibition&&selected===final){onFinal();champion.hidden=false}
     const won=selected.winner.id===selected.a.id?0:1;
     const start=performance.now();
     function result(now){
@@ -102,7 +100,7 @@ export function mountTournament(host,rounds,solo,rIndex,mIndex,onFinal,mode="tou
   }
   function tick(now){
     if(!playing)return;
-    const delta=Math.max(0,Math.min(now-lastTime,80))*(opts.speed?.()||1);elapsed+=delta;clock+=delta;lastTime=now;
+    const delta=Math.max(0,Math.min(now-lastTime,80));elapsed+=delta;clock+=delta;lastTime=now;
     paint();
     if(elapsed>=(index===0?1000:1180)){
       if(index===frames.length-1){finish();return}
